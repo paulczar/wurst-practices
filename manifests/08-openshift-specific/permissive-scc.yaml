@@ -1,0 +1,38 @@
+# Triggers: kube-linter scc-deny-privileged-container (flags SCCs that allow privileged containers).
+# Requires OpenShift + cluster-scoped create permission for SCC.
+apiVersion: security.openshift.io/v1
+kind: SecurityContextConstraints
+metadata:
+  name: wp-custom-permissive
+  labels:
+    wurst-practices/component: "08-openshift-specific"
+  annotations:
+    kubernetes.io/description: "LAB ONLY — intentionally permissive SCC for scanner testing."
+    wurst-practices/triggers: "scc-deny-privileged-container"
+allowHostDirVolumePlugin: true
+allowHostIPC: true
+allowHostNetwork: true
+allowHostPID: true
+allowHostPorts: true
+allowPrivilegeEscalation: true
+allowPrivilegedContainer: true
+allowedCapabilities:
+  - "*"
+defaultAddCapabilities: null
+fsGroup:
+  type: RunAsAny
+groups: []
+priority: 5
+readOnlyRootFilesystem: false
+requiredDropCapabilities: null
+runAsUser:
+  type: RunAsAny
+seLinuxContext:
+  type: RunAsAny
+seccompProfiles:
+  - "*"
+supplementalGroups:
+  type: RunAsAny
+users: []
+volumes:
+  - "*"

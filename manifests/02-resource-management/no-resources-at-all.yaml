@@ -1,0 +1,31 @@
+# Triggers: unset-cpu-requirements, unset-memory-requirements, popeye 106-107
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-no-resources
+  namespace: ocp-wp-resources
+  labels:
+    app: wp-no-resources
+    wurst-practices/component: "02-resource-management"
+  annotations:
+    wurst-practices/triggers: "unset-cpu-requirements,unset-memory-requirements,popeye-106"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-no-resources
+  template:
+    metadata:
+      labels:
+        app: wp-no-resources
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]

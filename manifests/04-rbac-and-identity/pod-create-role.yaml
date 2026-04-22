@@ -1,0 +1,14 @@
+# Triggers: access-to-create-pods
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: wp-pod-create-role
+  namespace: ocp-wp-rbac
+  labels:
+    wurst-practices/component: "04-rbac-and-identity"
+  annotations:
+    wurst-practices/triggers: "access-to-create-pods"
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["create", "update", "patch"]

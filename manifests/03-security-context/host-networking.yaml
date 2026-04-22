@@ -1,0 +1,39 @@
+# Triggers: host-network
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-host-network
+  namespace: ocp-wp-security
+  labels:
+    app: wp-host-network
+    wurst-practices/component: "03-security-context"
+  annotations:
+    wurst-practices/triggers: "host-network"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-host-network
+  template:
+    metadata:
+      labels:
+        app: wp-host-network
+    spec:
+      restartPolicy: Always
+      hostNetwork: true
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+              cpu: 100m

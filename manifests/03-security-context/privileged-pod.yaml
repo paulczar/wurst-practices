@@ -1,0 +1,40 @@
+# Triggers: privileged-container, run-as-non-root, no-read-only-root-fs, drop-net-raw-capability (defaults)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-privileged
+  namespace: ocp-wp-security
+  labels:
+    app: wp-privileged
+    wurst-practices/component: "03-security-context"
+  annotations:
+    wurst-practices/triggers: "privileged-container,popeye-302"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-privileged
+  template:
+    metadata:
+      labels:
+        app: wp-privileged
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          securityContext:
+            privileged: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+              cpu: 100m

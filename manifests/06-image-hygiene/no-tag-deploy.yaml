@@ -1,0 +1,38 @@
+# Triggers: latest-tag / untagged image (implicit :latest), popeye-100
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-no-image-tag
+  namespace: ocp-wp-images
+  labels:
+    app: wp-no-image-tag
+    wurst-practices/component: "06-image-hygiene"
+  annotations:
+    wurst-practices/triggers: "latest-tag,popeye-100"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-no-image-tag
+  template:
+    metadata:
+      labels:
+        app: wp-no-image-tag
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal
+          command: ["sleep", "infinity"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+              cpu: 100m

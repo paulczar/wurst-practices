@@ -1,0 +1,39 @@
+# Triggers: use-namespace (workload in kube-linter forbidden namespace list — default)
+# WARNING: Applying workloads to "default" is discouraged. Lab only.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-in-default-namespace
+  namespace: default
+  labels:
+    app: wp-in-default-namespace
+    wurst-practices/component: "10-api-hygiene"
+  annotations:
+    wurst-practices/triggers: "use-namespace"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-in-default-namespace
+  template:
+    metadata:
+      labels:
+        app: wp-in-default-namespace
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+              cpu: 100m

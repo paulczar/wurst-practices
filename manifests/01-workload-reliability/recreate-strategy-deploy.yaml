@@ -1,0 +1,35 @@
+# Triggers: no-rolling-update-strategy
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-recreate-strategy
+  namespace: ocp-wp-reliability
+  labels:
+    app: wp-recreate-strategy
+    wurst-practices/component: "01-workload-reliability"
+  annotations:
+    wurst-practices/triggers: "no-rolling-update-strategy"
+spec:
+  replicas: 2
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: wp-recreate-strategy
+  template:
+    metadata:
+      labels:
+        app: wp-recreate-strategy
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+              cpu: 100m

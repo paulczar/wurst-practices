@@ -1,0 +1,53 @@
+# Triggers: liveness-port, readiness-port (probe references port not exposed on container)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-bad-probe-ports
+  namespace: ocp-wp-reliability
+  labels:
+    app: wp-bad-probe-ports
+    wurst-practices/component: "01-workload-reliability"
+  annotations:
+    wurst-practices/triggers: "liveness-port,readiness-port"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-bad-probe-ports
+  template:
+    metadata:
+      labels:
+        app: wp-bad-probe-ports
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          ports:
+            - containerPort: 8080
+              name: http
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 9999
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 9998
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+              cpu: 100m

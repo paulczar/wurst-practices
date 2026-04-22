@@ -1,0 +1,42 @@
+# Triggers: drop-net-raw-capability (NET_RAW not explicitly dropped)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-net-raw
+  namespace: ocp-wp-security
+  labels:
+    app: wp-net-raw
+    wurst-practices/component: "03-security-context"
+  annotations:
+    wurst-practices/triggers: "drop-net-raw-capability"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-net-raw
+  template:
+    metadata:
+      labels:
+        app: wp-net-raw
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          securityContext:
+            capabilities:
+              add:
+                - NET_RAW
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+              cpu: 100m

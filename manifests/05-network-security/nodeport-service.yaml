@@ -1,0 +1,18 @@
+# Triggers: exposed-services (NodePort)
+apiVersion: v1
+kind: Service
+metadata:
+  name: wp-nodeport
+  namespace: ocp-wp-network
+  labels:
+    wurst-practices/component: "05-network-security"
+  annotations:
+    wurst-practices/triggers: "exposed-services,popeye-1104"
+spec:
+  type: NodePort
+  selector:
+    app: wp-no-netpol
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

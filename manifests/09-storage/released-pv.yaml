@@ -1,0 +1,20 @@
+# PV in Available state with hostPath — informational Popeye 1000 on unused PVs.
+# May fail if hostPath / duplicate name conflicts; adjust name/path for your lab.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: wp-sandbox-pv-available
+  labels:
+    wurst-practices/component: "09-storage"
+  annotations:
+    wurst-practices/triggers: "popeye-1000"
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  hostPath:
+    path: /tmp/wurst-practices-wp-pv
+    type: DirectoryOrCreate

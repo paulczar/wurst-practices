@@ -1,0 +1,52 @@
+# Triggers: no-anti-affinity on StatefulSet with replicas > 1
+apiVersion: v1
+kind: Service
+metadata:
+  name: wp-sts-headless
+  namespace: ocp-wp-reliability
+  labels:
+    wurst-practices/component: "01-workload-reliability"
+spec:
+  clusterIP: None
+  selector:
+    app: wp-sts-no-antiaffinity
+  ports:
+    - port: 80
+      name: http
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: wp-sts-no-antiaffinity
+  namespace: ocp-wp-reliability
+  labels:
+    wurst-practices/component: "01-workload-reliability"
+  annotations:
+    wurst-practices/triggers: "no-anti-affinity"
+spec:
+  serviceName: wp-sts-headless
+  replicas: 3
+  selector:
+    matchLabels:
+      app: wp-sts-no-antiaffinity
+  template:
+    metadata:
+      labels:
+        app: wp-sts-no-antiaffinity
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          ports:
+            - containerPort: 8080
+              name: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+              cpu: 100m

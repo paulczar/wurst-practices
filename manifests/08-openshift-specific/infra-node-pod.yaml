@@ -1,0 +1,40 @@
+# Anti-pattern: user workload targeting infra nodes (may need extra tolerations depending on cluster taints).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-on-infra-nodes
+  namespace: ocp-wp-openshift
+  labels:
+    app: wp-on-infra-nodes
+    wurst-practices/component: "08-openshift-specific"
+  annotations:
+    wurst-practices/triggers: "schedule-on-infra"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-on-infra-nodes
+  template:
+    metadata:
+      labels:
+        app: wp-on-infra-nodes
+    spec:
+      restartPolicy: Always
+      nodeSelector:
+        node-role.kubernetes.io/infra: ""
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+              cpu: 100m

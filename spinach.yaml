@@ -1,0 +1,11 @@
+---
+# Popeye spinach: exclusions for cluster-wide (-A) scans.
+# FQNs are namespace/name; rx: prefix skips resources in matching namespaces.
+popeye:
+  excludes:
+    global:
+      fqns:
+        # kube-system, kube-public, kube-node-lease, …
+        - rx:^kube-
+        # OpenShift control plane and operators (not ocp-wp-* lab namespaces)
+        - rx:^openshift

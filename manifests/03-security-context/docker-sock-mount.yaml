@@ -1,0 +1,46 @@
+# Triggers: docker-sock
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-docker-sock
+  namespace: ocp-wp-security
+  labels:
+    app: wp-docker-sock
+    wurst-practices/component: "03-security-context"
+  annotations:
+    wurst-practices/triggers: "docker-sock"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-docker-sock
+  template:
+    metadata:
+      labels:
+        app: wp-docker-sock
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          volumeMounts:
+            - name: docker-sock
+              mountPath: /var/run/docker.sock
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+              cpu: 100m
+      volumes:
+        - name: docker-sock
+          hostPath:
+            path: /var/run/docker.sock
+            type: Socket

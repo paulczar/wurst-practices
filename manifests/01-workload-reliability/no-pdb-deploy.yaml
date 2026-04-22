@@ -1,0 +1,38 @@
+# Intentionally no PodDisruptionBudget for a multi-replica app (Popeye 206 class findings).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-no-pdb
+  namespace: ocp-wp-reliability
+  labels:
+    app: wp-no-pdb
+    wurst-practices/component: "01-workload-reliability"
+  annotations:
+    wurst-practices/triggers: "popeye-206,missing-pdb"
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-no-pdb
+  template:
+    metadata:
+      labels:
+        app: wp-no-pdb
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+              cpu: 100m

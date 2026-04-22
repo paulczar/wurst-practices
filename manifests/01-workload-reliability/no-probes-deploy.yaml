@@ -1,0 +1,38 @@
+# Triggers: no-liveness-probe, no-readiness-probe, popeye 102-104
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-no-probes
+  namespace: ocp-wp-reliability
+  labels:
+    app: wp-no-probes
+    wurst-practices/component: "01-workload-reliability"
+  annotations:
+    wurst-practices/triggers: "no-liveness-probe,no-readiness-probe,popeye-102"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-no-probes
+  template:
+    metadata:
+      labels:
+        app: wp-no-probes
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+              cpu: 100m

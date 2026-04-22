@@ -1,0 +1,10 @@
+# Enable every built-in kube-linter check (including checks that are off by default upstream).
+# Tune via `checks.exclude` if a check is too noisy for your pipeline.
+checks:
+  addAllBuiltIn: true
+  # Optional governance / style checks that fire on every object; exclude to focus on intentional violations.
+  exclude:
+    - required-annotation-email
+    - required-label-owner
+    - dnsconfig-options
+  doNotAutoAddDefaults: false

@@ -1,0 +1,17 @@
+# Triggers: PVC stuck Pending — popeye 1003/1004 class when StorageClass missing
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wp-pvc-nonexistent-class
+  namespace: ocp-wp-storage
+  labels:
+    wurst-practices/component: "09-storage"
+  annotations:
+    wurst-practices/triggers: "popeye-1003,pending-pvc"
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: wp-storage-class-does-not-exist
+  resources:
+    requests:
+      storage: 1Gi

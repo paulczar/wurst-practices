@@ -1,0 +1,21 @@
+# Triggers: kube-linter no-extensions-v1beta
+# NOTE: Kubernetes 1.22+ removed extensions/v1beta1 Ingress — apply will FAIL on modern clusters.
+# kube-linter still flags this file when linting the directory.
+apiVersion: extensions/v1beta1
+kind: Ingress
+metadata:
+  name: wp-deprecated-ingress
+  namespace: ocp-wp-api-hygiene
+  labels:
+    wurst-practices/component: "10-api-hygiene"
+  annotations:
+    wurst-practices/triggers: "no-extensions-v1beta"
+spec:
+  rules:
+    - host: wp-deprecated.example.com
+      http:
+        paths:
+          - path: /
+            backend:
+              serviceName: wp-nonexistent-svc
+              servicePort: 80

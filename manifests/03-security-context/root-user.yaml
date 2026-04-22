@@ -1,0 +1,43 @@
+# Triggers: run-as-non-root (explicit root UID)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-root-user
+  namespace: ocp-wp-security
+  labels:
+    app: wp-root-user
+    wurst-practices/component: "03-security-context"
+  annotations:
+    wurst-practices/triggers: "run-as-non-root,popeye-302"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-root-user
+  template:
+    metadata:
+      labels:
+        app: wp-root-user
+    spec:
+      restartPolicy: Always
+      securityContext:
+        runAsUser: 0
+        runAsGroup: 0
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          securityContext:
+            runAsUser: 0
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+              cpu: 100m

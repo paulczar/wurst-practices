@@ -1,0 +1,42 @@
+# Triggers: unsafe-proc-mount — requires cluster support for procMount; may need privileged SCC on OCP
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-unsafe-proc-mount
+  namespace: ocp-wp-security
+  labels:
+    app: wp-unsafe-proc-mount
+    wurst-practices/component: "03-security-context"
+  annotations:
+    wurst-practices/triggers: "unsafe-proc-mount"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-unsafe-proc-mount
+  template:
+    metadata:
+      labels:
+        app: wp-unsafe-proc-mount
+    spec:
+      # Required with procMount: Unmasked (API validation; user namespaces / hostUsers).
+      hostUsers: false
+      restartPolicy: Always
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          securityContext:
+            procMount: Unmasked
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+              cpu: 100m

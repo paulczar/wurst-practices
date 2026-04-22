@@ -1,0 +1,35 @@
+# Triggers: unset-memory-requirements (no memory limit), possibly unset-cpu if configured strictly
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-no-limits
+  namespace: ocp-wp-resources
+  labels:
+    app: wp-no-limits
+    wurst-practices/component: "02-resource-management"
+  annotations:
+    wurst-practices/triggers: "unset-memory-requirements,popeye-107"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-no-limits
+  template:
+    metadata:
+      labels:
+        app: wp-no-limits
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi

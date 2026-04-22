@@ -1,0 +1,47 @@
+# Anti-pattern: workload tolerating control-plane / master taints to run on control plane nodes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-on-control-plane
+  namespace: ocp-wp-openshift
+  labels:
+    app: wp-on-control-plane
+    wurst-practices/component: "08-openshift-specific"
+  annotations:
+    wurst-practices/triggers: "schedule-on-control-plane"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-on-control-plane
+  template:
+    metadata:
+      labels:
+        app: wp-on-control-plane
+    spec:
+      restartPolicy: Always
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: ""
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+        - key: node-role.kubernetes.io/master
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+              cpu: 100m

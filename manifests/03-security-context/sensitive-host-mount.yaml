@@ -1,0 +1,46 @@
+# Triggers: sensitive-host-mounts
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-sensitive-host
+  namespace: ocp-wp-security
+  labels:
+    app: wp-sensitive-host
+    wurst-practices/component: "03-security-context"
+  annotations:
+    wurst-practices/triggers: "sensitive-host-mounts,writable-host-mount"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-sensitive-host
+  template:
+    metadata:
+      labels:
+        app: wp-sensitive-host
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          volumeMounts:
+            - name: etc-host
+              mountPath: /host-etc
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+              cpu: 100m
+      volumes:
+        - name: etc-host
+          hostPath:
+            path: /etc
+            type: Directory

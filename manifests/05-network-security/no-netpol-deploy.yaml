@@ -1,0 +1,41 @@
+# No NetworkPolicy in namespace ocp-wp-network — triggers non-isolated-pod (kube-linter) and Popeye 1204/1205 when scanned live.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-no-netpol
+  namespace: ocp-wp-network
+  labels:
+    app: wp-no-netpol
+    wurst-practices/component: "05-network-security"
+  annotations:
+    wurst-practices/triggers: "non-isolated-pod,popeye-1204"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-no-netpol
+  template:
+    metadata:
+      labels:
+        app: wp-no-netpol
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          ports:
+            - containerPort: 8080
+              name: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+              cpu: 100m

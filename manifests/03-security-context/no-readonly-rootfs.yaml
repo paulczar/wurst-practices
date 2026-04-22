@@ -1,0 +1,40 @@
+# Triggers: no-read-only-root-fs (writable root FS)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-writable-rootfs
+  namespace: ocp-wp-security
+  labels:
+    app: wp-writable-rootfs
+    wurst-practices/component: "03-security-context"
+  annotations:
+    wurst-practices/triggers: "no-read-only-root-fs"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-writable-rootfs
+  template:
+    metadata:
+      labels:
+        app: wp-writable-rootfs
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          securityContext:
+            readOnlyRootFilesystem: false
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+              cpu: 100m

@@ -1,0 +1,91 @@
+# Bare namespaces: no ResourceQuota, LimitRange, or NetworkPolicy by design.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ocp-wp-reliability
+  labels:
+    wurst-practices/component: "00-namespaces"
+  annotations:
+    wurst-practices/description: "Workload reliability anti-patterns"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ocp-wp-resources
+  labels:
+    wurst-practices/component: "00-namespaces"
+  annotations:
+    wurst-practices/description: "Missing resource requests/limits"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ocp-wp-security
+  labels:
+    wurst-practices/component: "00-namespaces"
+  annotations:
+    wurst-practices/description: "Insecure pod security contexts"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ocp-wp-rbac
+  labels:
+    wurst-practices/component: "00-namespaces"
+  annotations:
+    wurst-practices/description: "Over-privileged RBAC and identity"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ocp-wp-network
+  labels:
+    wurst-practices/component: "00-namespaces"
+  annotations:
+    wurst-practices/description: "Network exposure without NetworkPolicy"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ocp-wp-images
+  labels:
+    wurst-practices/component: "00-namespaces"
+  annotations:
+    wurst-practices/description: "Poor image reference hygiene"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ocp-wp-secrets
+  labels:
+    wurst-practices/component: "00-namespaces"
+  annotations:
+    wurst-practices/description: "Static credentials and env anti-patterns"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ocp-wp-openshift
+  labels:
+    wurst-practices/component: "00-namespaces"
+  annotations:
+    wurst-practices/description: "OpenShift-specific misconfigurations"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ocp-wp-storage
+  labels:
+    wurst-practices/component: "00-namespaces"
+  annotations:
+    wurst-practices/description: "Storage edge cases"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ocp-wp-api-hygiene
+  labels:
+    wurst-practices/component: "00-namespaces"
+  annotations:
+    wurst-practices/description: "API / tenancy hygiene (excluding default ns file)"

@@ -1,0 +1,35 @@
+# Triggers: unset-cpu-requirements (no CPU request); may still have limits
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-no-requests
+  namespace: ocp-wp-resources
+  labels:
+    app: wp-no-requests
+    wurst-practices/component: "02-resource-management"
+  annotations:
+    wurst-practices/triggers: "unset-cpu-requirements,popeye-106"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-no-requests
+  template:
+    metadata:
+      labels:
+        app: wp-no-requests
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          resources:
+            limits:
+              cpu: 200m
+              memory: 128Mi

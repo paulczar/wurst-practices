@@ -1,0 +1,20 @@
+# Generated output
+reports/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE / editor directories
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Environment and secrets
+.env
+.env.*.local
+
+# Logs
+*.log

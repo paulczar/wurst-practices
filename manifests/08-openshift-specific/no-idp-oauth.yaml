@@ -1,0 +1,17 @@
+# Reference only: documents "no IdP" posture. Inspect live OAuth — do not patch blindly.
+# Safe to apply: ConfigMap holds documentation strings only.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wp-no-idp-oauth-reference
+  namespace: ocp-wp-openshift
+  labels:
+    wurst-practices/component: "08-openshift-specific"
+  annotations:
+    wurst-practices/triggers: "insights-oauth-idp-review"
+data:
+  instructions: |
+    Run: oc get oauth cluster -o yaml
+    Verify spec.identityProviders matches your org baseline (LDAP, OIDC, etc.).
+    Pair with kubeadmin removal after alternate admins exist.
+    See no-idp-oauth.md in this directory for details.

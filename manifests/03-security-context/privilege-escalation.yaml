@@ -1,0 +1,40 @@
+# Triggers: privilege-escalation-container
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-priv-escalation
+  namespace: ocp-wp-security
+  labels:
+    app: wp-priv-escalation
+    wurst-practices/component: "03-security-context"
+  annotations:
+    wurst-practices/triggers: "privilege-escalation-container"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  selector:
+    matchLabels:
+      app: wp-priv-escalation
+  template:
+    metadata:
+      labels:
+        app: wp-priv-escalation
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: app
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.4
+          command: ["sleep", "infinity"]
+          securityContext:
+            allowPrivilegeEscalation: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+              cpu: 100m

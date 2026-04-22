@@ -1,0 +1,14 @@
+# Triggers: wildcard-in-rules
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: wp-wildcard-role
+  namespace: ocp-wp-rbac
+  labels:
+    wurst-practices/component: "04-rbac-and-identity"
+  annotations:
+    wurst-practices/triggers: "wildcard-in-rules"
+rules:
+  - apiGroups: ["*"]
+    resources: ["*"]
+    verbs: ["*"]
