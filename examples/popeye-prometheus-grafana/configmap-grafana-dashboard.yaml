@@ -1,0 +1,79 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-popeye
+data:
+  popeye.json: |
+    {
+      "annotations": { "list": [] },
+      "editable": true,
+      "fiscalYearStartMonth": 0,
+      "graphTooltip": 1,
+      "links": [],
+      "panels": [
+        {
+          "datasource": { "type": "prometheus" },
+          "fieldConfig": {
+            "defaults": {
+              "max": 100,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  { "color": "red", "value": null },
+                  { "color": "yellow", "value": 50 },
+                  { "color": "green", "value": 80 }
+                ]
+              },
+              "unit": "none"
+            }
+          },
+          "gridPos": { "h": 5, "w": 8, "x": 0, "y": 0 },
+          "id": 1,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+          },
+          "targets": [
+            { "expr": "popeye_cluster_score", "legendFormat": "{{cluster}}", "refId": "A" }
+          ],
+          "title": "Popeye cluster score",
+          "type": "stat"
+        },
+        {
+          "datasource": { "type": "prometheus" },
+          "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 10 } } },
+          "gridPos": { "h": 9, "w": 16, "x": 8, "y": 0 },
+          "id": 2,
+          "targets": [
+            { "expr": "sum by (severity) (popeye_severity_total)", "legendFormat": "{{severity}}", "refId": "A" }
+          ],
+          "title": "Findings by severity",
+          "type": "timeseries"
+        },
+        {
+          "datasource": { "type": "prometheus" },
+          "fieldConfig": { "defaults": { "custom": { "drawStyle": "bars", "fillOpacity": 80 } } },
+          "gridPos": { "h": 8, "w": 24, "x": 0, "y": 5 },
+          "id": 3,
+          "targets": [
+            { "expr": "topk(15, sum by (code) (popeye_code_total))", "legendFormat": "{{code}}", "refId": "A" }
+          ],
+          "title": "Top Popeye codes",
+          "type": "timeseries"
+        }
+      ],
+      "preload": false,
+      "schemaVersion": 39,
+      "tags": ["popeye", "wurst-practices"],
+      "templating": { "list": [] },
+      "time": { "from": "now-6h", "to": "now" },
+      "timepicker": {},
+      "timezone": "browser",
+      "title": "Popeye (lab)",
+      "uid": "popeye-wurst",
+      "version": 1
+    }

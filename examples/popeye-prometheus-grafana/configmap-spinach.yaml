@@ -1,0 +1,18 @@
+# Duplicate of repo-root spinach.yaml (in-tree copy; kustomize does not reference ../../).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: popeye-spinach
+data:
+  spinach: |
+    ---
+    # Popeye spinach: exclusions for cluster-wide (-A) scans.
+    # FQNs are namespace/name; rx: prefix skips resources in matching namespaces.
+    popeye:
+      excludes:
+        global:
+          fqns:
+            # kube-system, kube-public, kube-node-lease, …
+            - rx:^kube-
+            # OpenShift control plane and operators (not ocp-wp-* lab namespaces)
+            - rx:^openshift-

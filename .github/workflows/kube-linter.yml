@@ -1,0 +1,28 @@
+# Deliberately misconfigured manifests are the point of this repo — kube-linter is
+# expected to report findings. We still run it on every PR and on main so CI proves
+# the scan works; the workflow must stay green (continue-on-error on the lint step).
+name: kube-linter
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  kube-linter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint manifests
+        uses: stackrox/kube-linter-action@v1.0.7
+        continue-on-error: true
+        with:
+          directory: manifests
+          config: kube-linter.yaml
+          format: plain
+          version: v0.8.3

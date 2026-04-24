@@ -37,6 +37,8 @@ For teams maintaining infrastructure as code, a practical split is:
 
 Together, the two cover **intended** state in git and **observed** state in the cluster. They are complementary, not redundant.
 
+A **worked example** of that pattern lives under [examples/popeye-prometheus-grafana/](examples/popeye-prometheus-grafana/): Popeye CronJob → Pushgateway → Prometheus → Grafana (`make apply-popeye-obs`). Example Grafana captures **before** and **after** applying this repo’s manifests are in [assets/](assets/) (`grafana-before.png`, `grafana-after.png`).
+
 Popeye can also emit **Prometheus-format** output and, in many setups, **push** metrics to a **Prometheus Pushgateway** so **Grafana** can chart scores or findings over time. That pattern is a batch scan bridged into metrics, not a long-running exporter. Validate the exact `popeye` flags, Pushgateway, and scrape config in *your* environment; behavior can vary by version and gateway implementation.
 
 On **OpenShift**, **DVO** (and Insights where enabled) still fills the **continuous operator** role for a small, high-signal set of rules as Prometheus metrics. Use it alongside the above, not as a full substitute for periodic Popeye or CI kube-linter.
@@ -55,6 +57,8 @@ On **OpenShift**, **DVO** (and Insights where enabled) still fills the **continu
 | Directory | Purpose |
 |-----------|---------|
 | [logos/](logos/) | Project logo: [logo-readme.png](logos/logo-readme.png) (README), [logo-original.png](logos/logo-original.png) (full size, ~2.8k px) |
+| [assets/](assets/) | Grafana **Popeye (lab)** screenshots: before / after applying bad-practice manifests |
+| [examples/popeye-prometheus-grafana/](examples/popeye-prometheus-grafana/) | Lab example: in-cluster Popeye, Pushgateway, Prometheus, Grafana |
 | [manifests/00-namespaces/](manifests/00-namespaces/) | Project namespaces (no quotas, limit ranges, or network policies) |
 | [manifests/01-workload-reliability/](manifests/01-workload-reliability/) | Replicas, probes, anti-affinity, PDBs, update strategy |
 | [manifests/02-resource-management/](manifests/02-resource-management/) | Missing requests/limits |
@@ -77,6 +81,9 @@ make lint
 
 # Apply to a lab cluster (requires oc/kubectl and appropriate permissions)
 make apply
+
+# Popeye CronJob + Pushgateway + Prometheus + Grafana (see examples/popeye-prometheus-grafana/)
+make apply-popeye-obs
 
 # Live cluster scan (requires popeye and cluster credentials; output under reports/)
 make popeye

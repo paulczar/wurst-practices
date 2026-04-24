@@ -1,0 +1,85 @@
+# Pushes Prometheus metrics to in-namespace Pushgateway (see Popeye README “Prom Queen”).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: popeye
+  labels:
+    app.kubernetes.io/name: popeye
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 3600
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: popeye
+        spec:
+          serviceAccountName: popeye
+          restartPolicy: OnFailure
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
+          # Popeye pushes metrics after the scan; a failed push makes Lint() return an error,
+          # which exits non-zero even with --force-exit-zero. Wait until Pushgateway is ready.
+          initContainers:
+            - name: wait-pushgateway
+              image: curlimages/curl:8.11.1
+              imagePullPolicy: IfNotPresent
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              command: ["sh", "-c"]
+              args:
+                - |
+                  set -eu
+                  for i in $(seq 1 90); do
+                    if curl -fsS "http://pushgateway:9091/-/ready" >/dev/null; then
+                      echo "pushgateway ready"
+                      exit 0
+                    fi
+                    echo "waiting for pushgateway ($i/90)..."
+                    sleep 2
+                  done
+                  echo "pushgateway did not become ready in time"
+                  exit 1
+          containers:
+            - name: popeye
+              image: derailed/popeye:v0.22.1
+              imagePullPolicy: IfNotPresent
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              command: ["/bin/popeye"]
+              args:
+                - -A
+                - -f
+                - /etc/config/popeye/spinach.yml
+                - --push-gtwy-url
+                - http://pushgateway:9091
+                - --cluster-name
+                - wurst-lab
+                - --force-exit-zero
+              resources:
+                requests:
+                  cpu: 500m
+                  memory: 512Mi
+                limits:
+                  cpu: "2"
+                  memory: 4Gi
+              volumeMounts:
+                - name: spinach
+                  mountPath: /etc/config/popeye
+          volumes:
+            - name: spinach
+              configMap:
+                name: popeye-spinach
+                items:
+                  - key: spinach
+                    path: spinach.yml

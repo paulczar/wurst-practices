@@ -1,0 +1,17 @@
+# Lab-only stack: Popeye (CronJob) → Pushgateway → Prometheus → Grafana.
+# Apply: kubectl apply -k examples/popeye-prometheus-grafana
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: ocp-wp-popeye-obs
+
+resources:
+  - namespace.yaml
+  - rbac.yaml
+  - configmap-spinach.yaml
+  - pushgateway.yaml
+  - prometheus.yaml
+  - grafana.yaml
+  - route-grafana.yaml
+  - configmap-grafana-dashboard.yaml
+  - cronjob-popeye.yaml

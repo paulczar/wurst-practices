@@ -4,7 +4,7 @@ SCRIPTS := $(ROOT)/scripts
 REPORTS := $(ROOT)/reports
 
 KUBE_LINTER ?= kube-linter
-.PHONY: help apply lint kube-linter popeye dvo dvo-report scan clean clean-reports chmod-scripts
+.PHONY: help apply apply-popeye-obs lint kube-linter popeye dvo dvo-report scan clean clean-reports chmod-scripts
 
 .DEFAULT_GOAL := help
 
@@ -17,7 +17,8 @@ help:
 	@echo "  make dvo           Deploy Deployment Validation Operator via OLM (OpenShift only; no-op on vanilla k8s)"
 	@echo "  make dvo-report    Fetch live DVO findings from the metrics endpoint → reports/dvo.txt"
 	@echo "  make scan          lint + popeye + dvo (use: make -k scan if any step exits non-zero)"
-	@echo "  make apply         Apply all manifests (uses oc if logged in, else kubectl)"
+	@echo "  make apply            Apply all manifests (uses oc if logged in, else kubectl)"
+	@echo "  make apply-popeye-obs Example: Popeye CronJob + Pushgateway + Prometheus + Grafana (+ prints Grafana Route URL on OpenShift)"
 	@echo "  make clean-reports Remove reports/"
 	@echo "  make clean         Alias for clean-reports"
 	@echo "  make chmod-scripts chmod +x scripts/*.sh"
@@ -35,6 +36,9 @@ chmod-scripts:
 
 apply: chmod-scripts
 	$(SCRIPTS)/apply-all.sh
+
+apply-popeye-obs: chmod-scripts
+	$(SCRIPTS)/apply-popeye-observability.sh
 
 lint kube-linter: chmod-scripts
 	@mkdir -p $(REPORTS)
